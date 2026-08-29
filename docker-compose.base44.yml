@@ -1,0 +1,24 @@
+version: "3"
+services:
+  install:
+    image: node:8
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: bash -c "npm install && npm run build-css"
+    environment:
+      - BASE44_PUBLIC_HOST_SUFFIX=${BASE44_PUBLIC_HOST_SUFFIX}
+
+  web:
+    image: node:8
+    working_dir: /app
+    depends_on:
+      install:
+        condition: service_completed_successfully
+    volumes:
+      - .:/app
+    ports:
+      - "3000:3000"
+    command: npx budo src/js/vr.js:js/vr.js --dir ./public --live --verbose --host 0.0.0.0 --port 3000
+    environment:
+      - BASE44_PUBLIC_HOST_SUFFIX=${BASE44_PUBLIC_HOST_SUFFIX}
