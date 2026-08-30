@@ -103,6 +103,15 @@ export function initSplash() {
 
     function onEnterVR() {
 		aScene.play();
+        // When embedded in a cross-origin iframe (e.g. a preview), true VR
+        // presentation isn't possible: the WebVR polyfill reparents and resizes
+        // the WebGL canvas to the host screen, which crashes the renderer.
+        // Fall back to the 360 experience so the app still works.
+        if ( window.top !== window.self ) {
+            aScene.emit( 'enter-360' );
+            sceneEntered( '360' );
+            return;
+        }
         aScene.enterVR();
         sceneEntered( 'vr' );
 	}
